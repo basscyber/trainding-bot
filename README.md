@@ -1,0 +1,44 @@
+# Trading Bot Prototype
+
+Experimental Python project that combines a FastAPI service, market-data analysis, SQLite trade history, and Telegram notifications. The exchange adapter in `bot.py` is configured with Binance Futures Testnet URLs.
+
+**This is an experimental software project, not an investment product or a production-ready trading system. Do not use it with real funds.**
+
+## Current components
+
+| File | Responsibility |
+|---|---|
+| `bot.py` | Exchange integration, candle retrieval, SMA/RSI calculations, signal evaluation, and risk projections. |
+| `server.py` | FastAPI endpoints, service state, SQLite history, and trade-approval flow. |
+| `telegram_notifier.py` | Telegram notification helpers. |
+| `index.html` | Browser interface served by the API. |
+| `simulate.py` | Simulation-related entry point. |
+| `test_telegram.py` | Telegram notification test material. |
+| `requirements.txt` | Python dependencies. |
+| `Procfile` | Process declaration used by the hosting setup. |
+
+## Analysis implemented
+
+- Simple moving average (SMA) and relative strength index (RSI) calculations.
+- Signal evaluation using hourly and four-hour market data.
+- Configurable capital input and estimated stop-loss/take-profit projections.
+- A trade approval flow and SQLite history.
+- Telegram notifications for selected system events.
+
+These features describe the code currently present; they are not evidence of profitable or reliable trading performance.
+
+## Security status — review required before deployment
+
+The current `server.py` contains an API-key-like access value directly in source code, and its CORS configuration permits all origins while allowing credentials. Treat the embedded value as exposed if it has ever been used as a real credential: replace it, rotate it where applicable, load secrets from environment variables, and restrict allowed origins before any deployment.
+
+The service includes endpoints capable of changing operating mode and submitting orders. Keep it isolated and testnet-only until authentication, authorization, input validation, CORS, and order safeguards have been independently reviewed.
+
+## Setup
+
+Install the dependencies listed in `requirements.txt` in an isolated Python environment. Configure testnet and notification credentials through environment variables; never commit real keys, tokens, or `.env` files.
+
+Review `server.py`, `bot.py`, and the hosting configuration before starting the service. Do not expose the API to the public internet in its current state.
+
+## Disclaimer
+
+This repository is for software experimentation and learning. Market indicators and example risk calculations are not financial advice and do not guarantee outcomes.
