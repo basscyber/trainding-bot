@@ -32,6 +32,10 @@ Experimental Python project that combines a FastAPI service, market-data analysi
 
 These features describe the code currently present; they are not evidence of profitable or reliable trading performance.
 
+## Browser session
+
+The access key entered in the browser is kept in `sessionStorage` for the current tab only. Closing the tab clears the stored browser value.
+
 ## Security configuration
 
 The API now reads `API_KEY_SECURE` from the environment and rejects protected requests when it is missing. CORS uses the explicit `CORS_ALLOWED_ORIGINS` list instead of a wildcard. Telegram notifications read `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` from the environment.
