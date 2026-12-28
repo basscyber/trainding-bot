@@ -55,3 +55,14 @@ This repository is for software experimentation and learning. Market indicators 
 El repositorio incluye `test_telegram.py` como comprobación auxiliar. No se encontró una suite integral conectada a un comando de test. La prueba de notificaciones puede depender de credenciales externas; no publiques tokens para ejecutarla.
 
 No despliegues este servicio públicamente hasta resolver las advertencias de autenticación, CORS y protección de órdenes indicadas arriba.
+
+## Automated tests
+
+From the repository root:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The unit tests exercise SMA/RSI boundary cases and the risk projection calculations. They do not connect to an exchange or submit orders. The existing `test_telegram.py` remains a separate integration check that may require Telegram credentials.
+
