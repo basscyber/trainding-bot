@@ -12,12 +12,32 @@ from bot import TradingBotCore
 from telegram_notifier import send_telegram_alert, build_approval_buttons
 
 app = FastAPI(title="QuantBot Core V9 - Institutional")
-API_KEY_SECURE = "QuantBot_2026_Secure!"
+API_KEY_SECURE = os.getenv("API_KEY_SECURE", "").strip()
+
+ALLOWED_CORS_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        "CORS_ALLOWED_ORIGINS",
+        "http://127.0.0.1:8000,http://localhost:8000",
+    ).split(",")
+    if origin.strip()
+]
+
+
+def require_api_key(x_api_key):
+    if not API_KEY_SECURE:
+        raise HTTPException(status_code=503, detail="API_KEY_SECURE is not configured")
+    require_api_key(x_api_key)
+        raise HTTPException(status_code=401, detail="Unauthorized")
 SYMBOLS_TO_TRACK = ["BTC/USDT", "ETH/USDT", "SOL/USDT"]
 START_TIME = time.time()
 
 app.add_middleware(
-    CORSMiddleware, allow_origins=["*"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"]
+    CORSMiddleware,
+    allow_origins=ALLOWED_CORS_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "X-API-Key"],
 )
 
 def get_db_connection():
@@ -57,34 +77,34 @@ def serve_frontend(): return FileResponse("index.html")
 
 @app.post("/api/login")
 def login(x_api_key: str = Header(None)):
-    if x_api_key != API_KEY_SECURE: raise HTTPException(status_code=401)
+    require_api_key(x_api_key)
     return {"status": "success"}
 
 @app.get("/api/telemetry")
 def get_telemetry(x_api_key: str = Header(None)):
-    if x_api_key != API_KEY_SECURE: raise HTTPException(status_code=401)
+    require_api_key(x_api_key)
     return {"uptime": int(time.time() - START_TIME), "ping_ms": random.randint(25, 55), "db_status": "SQLITE_PERSISTENT"}
 
 @app.get("/api/status")
 def get_status(x_api_key: str = Header(None)):
-    if x_api_key != API_KEY_SECURE: raise HTTPException(status_code=401)
+    require_api_key(x_api_key)
     return {"status": "success", "mode": bot_mode, "allocated_capital_usdt": bot_allocated_capital, "symbols": SYMBOLS_TO_TRACK, "has_pending_signal": has_pending_signal}
 
 @app.get("/api/balance")
 def get_balance(x_api_key: str = Header(None)):
-    if x_api_key != API_KEY_SECURE: raise HTTPException(status_code=401)
+    require_api_key(x_api_key)
     return {"status": "success", "balance": bot_core.fetch_balance()}
 
 @app.get("/api/analysis")
 def get_analysis(symbol: str = "BTC/USDT", x_api_key: str = Header(None)):
-    if x_api_key != API_KEY_SECURE: raise HTTPException(status_code=401)
+    require_api_key(x_api_key)
     try: return {"status": "success", "signal_data": bot_core.evaluate_market_signal(symbol, bot_allocated_capital)}
     except Exception as e: return {"status": "error", "message": str(e)}
 
 @app.get("/api/risk_projection")
 def get_risk_projection(symbol: str = "BTC/USDT", x_api_key: str = Header(None)):
     """Retorna el desglose detallado de riesgo y retorno para el capital actual"""
-    if x_api_key != API_KEY_SECURE: raise HTTPException(status_code=401)
+    require_api_key(x_api_key)
     try:
         closes = bot_core.get_market_closes(symbol, "1h", limit=5)
         current_price = closes[-1] if closes else 65000.0
@@ -95,14 +115,14 @@ def get_risk_projection(symbol: str = "BTC/USDT", x_api_key: str = Header(None))
 
 @app.post("/api/set_capital")
 def set_capital(capital: float, x_api_key: str = Header(None)):
-    if x_api_key != API_KEY_SECURE: raise HTTPException(status_code=401)
+    require_api_key(x_api_key)
     global bot_allocated_capital
     bot_allocated_capital = capital
     return {"status": "success"}
 
 @app.post("/api/set_mode")
 def set_mode(mode: str, x_api_key: str = Header(None)):
-    if x_api_key != API_KEY_SECURE: raise HTTPException(status_code=401)
+    require_api_key(x_api_key)
     global bot_mode
     bot_mode = mode
     send_telegram_alert(f"🤖 Protocolo actualizado: Modo *{bot_mode}*")
@@ -110,7 +130,7 @@ def set_mode(mode: str, x_api_key: str = Header(None)):
 
 @app.post("/api/approve")
 def approve_order(action: str, x_api_key: str = Header(None)):
-    if x_api_key != API_KEY_SECURE: raise HTTPException(status_code=401)
+    require_api_key(x_api_key)
     global has_pending_signal
     has_pending_signal = False
     
@@ -130,7 +150,7 @@ def approve_order(action: str, x_api_key: str = Header(None)):
 
 @app.get("/api/positions")
 def get_active_positions(x_api_key: str = Header(None)):
-    if x_api_key != API_KEY_SECURE: raise HTTPException(status_code=401)
+    require_api_key(x_api_key)
     positions = []
     if bot_mode != "OFF":
         positions.append({
@@ -141,7 +161,7 @@ def get_active_positions(x_api_key: str = Header(None)):
 
 @app.post("/api/emergency_close")
 def emergency_close(x_api_key: str = Header(None)):
-    if x_api_key != API_KEY_SECURE: raise HTTPException(status_code=401)
+    require_api_key(x_api_key)
     global bot_mode
     bot_mode = "OFF"
     send_telegram_alert("🚨 *¡PÁNICO ACTIVADO!* Posiciones cerradas.")
@@ -149,7 +169,7 @@ def emergency_close(x_api_key: str = Header(None)):
 
 @app.get("/api/history")
 def get_history(x_api_key: str = Header(None)):
-    if x_api_key != API_KEY_SECURE: raise HTTPException(status_code=401)
+    require_api_key(x_api_key)
     try:
         conn = get_db_connection()
         cursor = conn.cursor()
