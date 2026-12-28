@@ -163,7 +163,7 @@
     </div>
 
     <script>
-        let KEY = localStorage.getItem('quant_api_key');
+        let KEY = sessionStorage.getItem('quant_api_key');
         let currentSymbol = "BTC/USDT";
         let radarChartInstance = null;
 
@@ -189,7 +189,7 @@
             try {
                 let res = await fetch('/api/login', { method:'POST', headers:{'x-api-key':KEY} });
                 if(res.ok) {
-                    localStorage.setItem('quant_api_key', KEY);
+                    sessionStorage.setItem('quant_api_key', KEY);
                     document.getElementById('loginScreen').classList.add('hidden');
                     document.getElementById('mainApp').classList.remove('hidden');
                     termLog("Autenticación exitosa. Canal seguro establecido.", "SUCCESS");
