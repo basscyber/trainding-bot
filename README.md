@@ -1,5 +1,10 @@
 # Trading Bot Prototype
 
+> **Qué hace:** Prototipo FastAPI de análisis de mercado, señales, historial y proyecciones de riesgo.
+> **Arranque local:** configura credenciales de Testnet/Telegram y revisa las advertencias de seguridad; luego `python -m pip install -r requirements.txt` → `uvicorn server:app --host 127.0.0.1 --port 8000`.
+> **Resultado:** Experimento de software, no un producto financiero ni un sistema listo para producción.
+
+
 Experimental Python project that combines a FastAPI service, market-data analysis, SQLite trade history, and Telegram notifications. The exchange adapter in `bot.py` is configured with Binance Futures Testnet URLs.
 
 **This is an experimental software project, not an investment product or a production-ready trading system. Do not use it with real funds.**
