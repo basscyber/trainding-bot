@@ -47,3 +47,11 @@ Review `server.py`, `bot.py`, and the hosting configuration before starting the 
 ## Disclaimer
 
 This repository is for software experimentation and learning. Market indicators and example risk calculations are not financial advice and do not guarantee outcomes.
+
+---
+
+## Pruebas y despliegue
+
+El repositorio incluye `test_telegram.py` como comprobación auxiliar. No se encontró una suite integral conectada a un comando de test. La prueba de notificaciones puede depender de credenciales externas; no publiques tokens para ejecutarla.
+
+No despliegues este servicio públicamente hasta resolver las advertencias de autenticación, CORS y protección de órdenes indicadas arriba.
