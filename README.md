@@ -32,11 +32,12 @@ Experimental Python project that combines a FastAPI service, market-data analysi
 
 These features describe the code currently present; they are not evidence of profitable or reliable trading performance.
 
-## Security status — review required before deployment
+## Security configuration
 
-The current `server.py` contains an API-key-like access value directly in source code, and its CORS configuration permits all origins while allowing credentials. Treat the embedded value as exposed if it has ever been used as a real credential: replace it, rotate it where applicable, load secrets from environment variables, and restrict allowed origins before any deployment.
+The API now reads `API_KEY_SECURE` from the environment and rejects protected requests when it is missing. CORS uses the explicit `CORS_ALLOWED_ORIGINS` list instead of a wildcard. Telegram notifications read `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` from the environment.
 
-The service includes endpoints capable of changing operating mode and submitting orders. Keep it isolated and testnet-only until authentication, authorization, input validation, CORS, and order safeguards have been independently reviewed.
+Copy `.env.example` to `.env` and set real values locally. Never commit `.env`. **Rotate the previously committed API and Telegram credentials before reuse**: removing them from the current code does not remove historical Git commits.
+
 
 ## Setup
 
