@@ -1,8 +1,9 @@
+import os
 import requests
 
 # Tus credenciales oficiales integradas para evitar errores
-TELEGRAM_TOKEN = "8924539176:AAFsJVsjgVH_KP4_r2HvJ_sa-DRSWMOnq1I"
-TELEGRAM_CHAT_ID = "8093544374"
+TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
+TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 
 def send_telegram_alert(message, reply_markup=None):
     if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID: return
