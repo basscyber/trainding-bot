@@ -27,8 +27,9 @@ ALLOWED_CORS_ORIGINS = [
 def require_api_key(x_api_key):
     if not API_KEY_SECURE:
         raise HTTPException(status_code=503, detail="API_KEY_SECURE is not configured")
-    require_api_key(x_api_key)
+    if x_api_key != API_KEY_SECURE:
         raise HTTPException(status_code=401, detail="Unauthorized")
+
 SYMBOLS_TO_TRACK = ["BTC/USDT", "ETH/USDT", "SOL/USDT"]
 START_TIME = time.time()
 
